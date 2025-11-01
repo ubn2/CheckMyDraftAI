@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>CheckMyDraftAI</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+  
+  <style>
+    /* ... (all the same CSS as before) ... */
+    /* --- CSS FROM PREVIOUS STEP --- */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 0 15px 15px 15px;
+      min-width: 350px;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+    h2 {
+      display: flex;
+      align-items: center;
+      margin-top: 15px;
+      color: #0d47a1;
+      gap: 8px;
+    }
+    h2 .app-logo {
+      height: 36px;
+      width: 36px;
+    }
+    h2 .material-icons-outlined {
+      margin-right: 8px;
+      font-size: 28px;
+    }
+    #model-status {
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px;
+      border-radius: 6px;
+      text-align: center;
+      background-color: #eee;
+    }
+    .status-ready { color: #1e8e3e; background-color: #e6f4ea; }
+    .status-downloading { color: #d93025; background-color: #fce8e6; }
+    .status-no { color: #d93025; background-color: #fce8e6; }
+    
+    textarea {
+      width: 95%;
+      min-height: 120px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+    textarea:disabled {
+      background-color: #f1f3f4;
+      cursor: not-allowed;
+    }
+    
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: #1a73e8;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+    }
+    button:hover {
+      background-color: #1558b0;
+    }
+    
+    button.secondary {
+      background-color: #e8f0fe;
+      color: #1a73e8;
+    }
+    button.secondary:hover {
+      background-color: #d2e3fc;
+    }
+    
+    button:disabled {
+      background-color: #f1f3f4;
+      color: #9aa0a6;
+      cursor: not-allowed;
+    }
+    .file-input.disabled {
+      background-color: #f1f3f4;
+      color: #9aa0a6;
+      cursor: not-allowed;
+      border-color: #e0e0e0;
+    }
+    
+    .file-input {
+      border: 2px dashed #aaa;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      background-color: #fff;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    .file-input.dragover {
+      border-color: #1a73e8;
+      background-color: #e8f0fe;
+      color: #1a73e8;
+    }
+    
+    #feedback-output {
+      margin-top: 10px;
+      background-color: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 15px;
+      min-height: 100px;
+      white-space: pre-wrap;
+      box-shadow: 0 1px 3px rgba(15, 17, 19, 0.08);
+      transition: box-shadow 0.2s ease;
+    }
+    #feedback-output:hover {
+      box-shadow: 0 4px 12px rgba(15, 17, 19, 0.12);
+    }
+    #feedback-output .feedback-placeholder {
+      color: #5f6368;
+      font-size: 13px;
+    }
+    #feedback-output .feedback-note {
+      margin: 0;
+      font-size: 13px;
+      color: #3c4043;
+      font-weight: 500;
+    }
+    #feedback-output .feedback-list {
+      list-style: none;
+      margin: 12px 0 0 0;
+      padding: 0;
+      white-space: normal;
+      display: grid;
+      gap: 10px;
+    }
+    #feedback-output .feedback-item {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f3f6ff 0%, #edf2ff 100%);
+      border: 1px solid #d0dcff;
+      box-shadow: inset 0 0 0 1px rgba(26, 115, 232, 0.05);
+    }
+    #feedback-output .feedback-text {
+      flex: 1;
+      color: #202124;
+      white-space: normal;
+      line-height: 1.45;
+    }
+    #feedback-output .feedback-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #1a73e8;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    #feedback-output .feedback-message {
+      margin: 0;
+      color: #5f6368;
+      font-size: 13px;
+    }
+    .section {
+      margin-bottom: 15px;
+    }
+    
+    #score-container {
+      display: none; 
+      text-align: center;
+      background-color: #e6f4ea;
+      border: 1px solid #1e8e3e;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+    #score-container .score-value {
+      font-size: 48px;
+      font-weight: bold;
+      color: #1e8e3e;
+    }
+    #score-container .score-label {
+      font-size: 16px;
+      font-weight: 500;
+      color: #1e8e3e;
+    }
+    /* --- END OF CSS --- */
+  </style>
+</head>
+<body>
+
+  <h2>
+    CheckMyDraftAI
+  </h2>
+  
+  <p id="model-status">Checking AI Model Status...</p>
+  
+  <div id="init-container">
+    <button id="init-ai-btn">
+      <span class="material-icons-outlined" style="font-size: 18px;">system_update_alt</span>
+      Initialize AI Model
+    </button>
+  </div>
+
+  <div id="app-content" style="display: none;"> 
+    <div class="section">
+      <label for="rubric-upload"><b>1. Rubric</b></label>
+      <div class="file-input" id="rubric-dropzone">
+        Click or drop .txt or .pdf file here
+      </div>
+      <input type="file" id="rubric-upload" accept=".txt,.pdf" hidden>
+      <textarea id="rubric-text" placeholder="Or paste rubric text here..."></textarea>
+    </div>
+
+    <button id="check-btn">
+      <span class="material-icons-outlined" style="font-size: 18px;">task_alt</span>
+      Score My Paper
+    </button>
+    
+    <button id="proofread-btn" class="secondary">
+      <span class="material-icons-outlined" style="font-size: 18px;">spellcheck</span>
+      Proofread
+    </button>
+
+    <div id="score-container">
+      <div class="score-label">Alignment Score</div>
+      <div class="score-value" id="score-value">--/100</div>
+    </div>
+
+    <div class="section">
+      <b>Feedback:</b>
+      <div id="feedback-output">
+        <span class="feedback-placeholder">Your feedback will appear here...</span>
+      </div>
+    </div>
+  
+  </div>
+  <script src="prompts.js"></script>
+  <script type="module" src="pdfjs-loader.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
